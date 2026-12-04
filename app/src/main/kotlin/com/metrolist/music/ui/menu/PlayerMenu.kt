@@ -84,6 +84,7 @@ import com.metrolist.music.LocalPlayerConnection
 import com.metrolist.music.R
 import com.metrolist.music.constants.ListItemHeight
 import com.metrolist.music.constants.VarispeedKey
+import com.metrolist.music.extensions.toggleRepeatMode
 import com.metrolist.music.listentogether.ConnectionState
 import com.metrolist.music.listentogether.ListenTogetherEvent
 import com.metrolist.music.models.MediaMetadata
@@ -133,6 +134,7 @@ fun PlayerMenu(
     val castDeviceName by castHandler?.castDeviceName?.collectAsStateWithLifecycle() ?: remember { mutableStateOf<String?>(null) }
 
     val varispeedMode by rememberPreference(VarispeedKey, defaultValue = false)
+    val repeatMode by playerConnection.repeatMode.collectAsStateWithLifecycle()
 
     val librarySong by database.song(mediaMetadata.id).collectAsStateWithLifecycle(initialValue = null)
     val coroutineScope = rememberCoroutineScope()
@@ -376,8 +378,65 @@ fun PlayerMenu(
                                 onDismiss()
                             },
                         ),
+                        NewAction(
+                            icon = {
+                                Icon(
+                                    painter = painterResource(R.drawable.share),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(32.dp),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            },
+                            text = "Bagikan",
+                            onClick = {
+                                val intent =
+                                    Intent().apply {
+                                        action = Intent.ACTION_SEND
+                                        type = "text/plain"
+                                        putExtra(
+                                            Intent.EXTRA_TEXT,
+                                            "https://music.youtube.com/watch?v=${mediaMetadata.id}",
+                                        )
+                                    }
+                                context.startActivity(Intent.createChooser(intent, null))
+                                onDismiss()
+                            },
+                        ),
+                        if (!isListenTogetherGuest) {
+                            NewAction(
+                                icon = {
+                                    Icon(
+                                        painter =
+                                            painterResource(
+                                                if (repeatMode == androidx.media3.common.Player.REPEAT_MODE_ONE) {
+                                                    R.drawable.repeat_one
+                                                } else {
+                                                    R.drawable.repeat
+                                                },
+                                            ),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(32.dp),
+                                        tint =
+                                            if (repeatMode == androidx.media3.common.Player.REPEAT_MODE_OFF) {
+                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                            } else {
+                                                MaterialTheme.colorScheme.primary
+                                            },
+                                    )
+                                },
+                                text =
+                                    when (repeatMode) {
+                                        androidx.media3.common.Player.REPEAT_MODE_ONE -> "Ulangi: satu lagu"
+                                        androidx.media3.common.Player.REPEAT_MODE_ALL -> "Ulangi: semua"
+                                        else -> "Ulangi: mati"
+                                    },
+                                onClick = { playerConnection.player.toggleRepeatMode() },
+                            )
+                        } else {
+                            null
+                        },
                     ),
-                columns = if (isListenTogetherGuest) 2 else 3,
+                columns = 3,
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 16.dp),
             )
         }
