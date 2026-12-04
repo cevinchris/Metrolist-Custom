@@ -105,6 +105,7 @@ import com.metrolist.music.ui.component.EnumDialog
 import com.metrolist.music.ui.component.IconButton
 import com.metrolist.music.ui.component.Material3SettingsGroup
 import com.metrolist.music.ui.component.Material3SettingsItem
+import com.metrolist.music.ui.player.PlayerFontDialog
 import com.metrolist.music.ui.component.PlayerSliderTrack
 import com.metrolist.music.ui.component.SquigglySlider
 import com.metrolist.music.ui.component.WavySlider
@@ -1094,6 +1095,10 @@ fun AppearanceSettings(
         Spacer(modifier = Modifier.height(27.dp))
 
         var showSensitivityDialog by rememberSaveable { mutableStateOf(false) }
+        var showFontDialog by rememberSaveable { mutableStateOf(false) }
+        if (showFontDialog) {
+            PlayerFontDialog(onDismiss = { showFontDialog = false })
+        }
 
         Material3SettingsGroup(
             title = stringResource(R.string.player),
@@ -1219,6 +1224,12 @@ fun AppearanceSettings(
                             )
                         },
                         onClick = { showSliderOptionDialog = true },
+                    ),
+                    Material3SettingsItem(
+                        icon = painterResource(R.drawable.palette),
+                        title = { Text("Font pemutar") },
+                        description = { Text("Pilih font Reguler dan Tebal sendiri") },
+                        onClick = { showFontDialog = true },
                     ),
                     Material3SettingsItem(
                         icon = painterResource(R.drawable.swipe),
