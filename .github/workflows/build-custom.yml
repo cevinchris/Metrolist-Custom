@@ -2,7 +2,14 @@ name: Build Custom APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - CustomMetro
 
+concurrency:
+  group: build-custom
+  cancel-in-progress: true
+  
 jobs:
   build:
     runs-on: ubuntu-latest
