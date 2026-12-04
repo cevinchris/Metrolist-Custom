@@ -559,7 +559,12 @@ private fun ThumbnailItem(
         Box(
             modifier = Modifier
                 .size(dimensions.thumbnailSize)
-                .clip(RoundedCornerShape(dimensions.cornerRadius))
+                .liquidGlass(
+                    shape = RoundedCornerShape(dimensions.cornerRadius),
+                    elevation = 14.dp,
+                )
+                .padding(5.dp)
+                .clip(RoundedCornerShape(maxOf(dimensions.cornerRadius - 5.dp, 0.dp)))
         ) {
             if (hidePlayerThumbnail) {
                 HiddenThumbnailPlaceholder(textBackgroundColor = textBackgroundColor)
